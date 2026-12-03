@@ -1,0 +1,63 @@
+{
+  "language": "Python + HTML/CSS/JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".js",
+    ".css"
+  ],
+  "build_command": "python3 -m compileall -q berth examples",
+  "run_command": "python3 -m berth",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "dataset",
+      "command": "python3 -m examples.walk"
+    },
+    {
+      "workflow_id": "node",
+      "command": "python3 -m examples.walk"
+    },
+    {
+      "workflow_id": "run",
+      "command": "python3 -m examples.walk"
+    },
+    {
+      "workflow_id": "claim",
+      "command": "python3 -m examples.walk"
+    },
+    {
+      "workflow_id": "advance",
+      "command": "python3 -m examples.walk"
+    },
+    {
+      "workflow_id": "pause",
+      "command": "python3 -m examples.walk"
+    },
+    {
+      "workflow_id": "submit",
+      "command": "python3 -m examples.walk"
+    },
+    {
+      "workflow_id": "commit",
+      "command": "python3 -m examples.walk"
+    },
+    {
+      "workflow_id": "artifact",
+      "command": "python3 -m examples.walk"
+    },
+    {
+      "workflow_id": "restore",
+      "command": "python3 -m examples.walk"
+    },
+    {
+      "workflow_id": "evaluate",
+      "command": "python3 -m examples.walk"
+    },
+    {
+      "workflow_id": "infer",
+      "command": "python3 -m examples.walk"
+    }
+  ]
+}

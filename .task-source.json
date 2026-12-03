@@ -1,0 +1,851 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "基础设施",
+  "project_subdirection": "ML训练与推理系统",
+  "supported_task_types": [
+    "功能开发",
+    "代码重构",
+    "功能优化",
+    "质量保障",
+    "技术讨论"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "已实现片调度、分叉对照、领取竞争、输入契约相关职责，有独立延伸方向",
+      "source_anchors": [
+        "berth/artifacts.py",
+        "berth/barrier.py",
+        "berth/clock.py",
+        "berth/datasets.py",
+        "berth/evaluation.py",
+        "berth/inference.py",
+        "berth/leases.py",
+        "berth/model.py",
+        "berth/nodes.py",
+        "berth/plans.py",
+        "berth/recovery.py",
+        "berth/reduction.py",
+        "berth/shards.py",
+        "berth/submission.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "生产示例全部通过，尚未验证跨职责真实缺陷"
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "整份快照事务与增长事件有真实局部化重构空间",
+      "source_anchors": [
+        "berth/storage.py",
+        "berth/runs.py",
+        "berth/leases.py",
+        "berth/barrier.py",
+        "berth/events.py",
+        "berth/summary.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "已实现梯度累积、节点排空、中间制品相关职责，有独立延伸方向",
+      "source_anchors": [
+        "berth/artifacts.py",
+        "berth/barrier.py",
+        "berth/clock.py",
+        "berth/gradient.py",
+        "berth/leases.py",
+        "berth/nodes.py",
+        "berth/plans.py",
+        "berth/recovery.py",
+        "berth/reduction.py",
+        "berth/runs.py",
+        "berth/submission.py",
+        "berth/update.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "unsupported",
+      "reason": "仅标准库，无具体迁移目标"
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "已实现训练数值相关职责，有独立延伸方向",
+      "source_anchors": [
+        "berth/barrier.py",
+        "berth/clock.py",
+        "berth/gradient.py",
+        "berth/leases.py",
+        "berth/reduction.py",
+        "berth/submission.py",
+        "berth/update.py"
+      ]
+    },
+    "项目维护": {
+      "status": "unsupported",
+      "reason": "未证明有独立高难维护结果"
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "已实现训练尾部相关职责，有独立延伸方向",
+      "source_anchors": [
+        "berth/gradient.py",
+        "berth/model.py",
+        "berth/reduction.py",
+        "berth/update.py",
+        "berth/barrier.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "unsupported",
+      "reason": "已有正常输入及错误路径，无独立未知故障输入"
+    },
+    "部署运维": {
+      "status": "unsupported",
+      "reason": "仅单节点参考服务，暂无具体多环境操作约束"
+    },
+    "泛Agent需求": {
+      "status": "unsupported",
+      "reason": "运行决策资料可直接由现有单服务查询，缺少独立难度的外部资源协作"
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {},
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "dataset",
+      "label": "冻结样本集",
+      "invariants": [
+        "训练及留出身份互异"
+      ]
+    },
+    {
+      "id": "node",
+      "label": "工作节点",
+      "invariants": [
+        "一次最多一个有效领取"
+      ]
+    },
+    {
+      "id": "plan",
+      "label": "训练计划",
+      "invariants": [
+        "数据及轮数固定"
+      ]
+    },
+    {
+      "id": "run",
+      "label": "训练运行",
+      "invariants": [
+        "独立维护模型和轮进度"
+      ]
+    },
+    {
+      "id": "shard",
+      "label": "训练分片",
+      "invariants": [
+        "训练行在每轮恰好一次"
+      ]
+    },
+    {
+      "id": "lease",
+      "label": "领取",
+      "invariants": [
+        "尝试号、期限及节点共同决定有效性"
+      ]
+    },
+    {
+      "id": "gradient",
+      "label": "片梯度",
+      "invariants": [
+        "按当前权重和样本计算"
+      ]
+    },
+    {
+      "id": "round",
+      "label": "训练轮",
+      "invariants": [
+        "全部片完成才更新"
+      ]
+    },
+    {
+      "id": "artifact",
+      "label": "模型制品",
+      "invariants": [
+        "内容寻址且轮边界快照固定"
+      ]
+    },
+    {
+      "id": "evaluation",
+      "label": "留出评估",
+      "invariants": [
+        "固定制品和留出分区"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "run",
+      "states": [
+        "running",
+        "paused",
+        "complete"
+      ],
+      "transitions": [
+        "running->paused",
+        "paused->running",
+        "running->complete"
+      ],
+      "invariants": [
+        "已完成不可推进"
+      ]
+    },
+    {
+      "subject": "shard",
+      "states": [
+        "waiting",
+        "leased",
+        "done"
+      ],
+      "transitions": [
+        "waiting->leased",
+        "leased->waiting",
+        "leased->done"
+      ],
+      "invariants": [
+        "完成后不能再次领取"
+      ]
+    },
+    {
+      "subject": "lease",
+      "states": [
+        "active",
+        "expired",
+        "consumed"
+      ],
+      "transitions": [
+        "active->expired",
+        "active->consumed"
+      ],
+      "invariants": [
+        "过期身份不能回交"
+      ]
+    },
+    {
+      "subject": "round",
+      "states": [
+        "collecting",
+        "ready",
+        "committed"
+      ],
+      "transitions": [
+        "collecting->ready",
+        "ready->committed"
+      ],
+      "invariants": [
+        "全片完成才可提交"
+      ]
+    },
+    {
+      "subject": "artifact eligibility",
+      "states": [
+        "boundary",
+        "started"
+      ],
+      "transitions": [
+        "boundary->started",
+        "started->boundary"
+      ],
+      "invariants": [
+        "仅轮次边界可制品化"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "state_machine",
+      "occupied_by": [
+        "state_machine"
+      ],
+      "available": true
+    },
+    {
+      "family": "resource_lifecycle",
+      "occupied_by": [
+        "resource_lifecycle"
+      ],
+      "available": true
+    },
+    {
+      "family": "concurrency",
+      "occupied_by": [
+        "concurrency"
+      ],
+      "available": true
+    },
+    {
+      "family": "versioning_audit",
+      "occupied_by": [
+        "versioning_audit"
+      ],
+      "available": true
+    },
+    {
+      "family": "recovery_rollback",
+      "occupied_by": [
+        "recovery_rollback"
+      ],
+      "available": true
+    },
+    {
+      "family": "capacity",
+      "occupied_by": [
+        "capacity"
+      ],
+      "available": true
+    },
+    {
+      "family": "time_semantics",
+      "occupied_by": [
+        "time_semantics"
+      ],
+      "available": true
+    },
+    {
+      "family": "lineage",
+      "occupied_by": [
+        "lineage"
+      ],
+      "available": true
+    },
+    {
+      "family": "snapshot_consistency",
+      "occupied_by": [
+        "snapshot_consistency"
+      ],
+      "available": true
+    },
+    {
+      "family": "batch_transaction",
+      "occupied_by": [
+        "batch_transaction"
+      ],
+      "available": true
+    },
+    {
+      "family": "policy_rules",
+      "occupied_by": [
+        "policy_rules"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "dataset",
+      "anchor": "登记训练集",
+      "entry": "berth/datasets.py",
+      "distinct_outcome": "两分区均可用于独立训练及评估",
+      "mechanism": "state_machine"
+    },
+    {
+      "id": "node",
+      "anchor": "登记节点",
+      "entry": "berth/nodes.py",
+      "distinct_outcome": "节点容量可约束实际领取",
+      "mechanism": "resource_lifecycle"
+    },
+    {
+      "id": "run",
+      "anchor": "建立运行",
+      "entry": "berth/runs.py",
+      "distinct_outcome": "5 行训练样本拆为 2、2、1",
+      "mechanism": "concurrency"
+    },
+    {
+      "id": "claim",
+      "anchor": "领取分片",
+      "entry": "berth/leases.py",
+      "distinct_outcome": "不同容量节点获得适配分片",
+      "mechanism": "versioning_audit"
+    },
+    {
+      "id": "advance",
+      "anchor": "租期回收",
+      "entry": "berth/clock.py",
+      "distinct_outcome": "截止的领取返回待发并提升后续尝试号",
+      "mechanism": "recovery_rollback"
+    },
+    {
+      "id": "pause",
+      "anchor": "暂停及继续",
+      "entry": "berth/runs.py",
+      "distinct_outcome": "暂停后继续同一轮",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "submit",
+      "anchor": "梯度提交",
+      "entry": "berth/submission.py",
+      "distinct_outcome": "固定当前权重执行片内梯度",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "commit",
+      "anchor": "轮次屏障",
+      "entry": "berth/barrier.py",
+      "distinct_outcome": "按5个训练样本权重归约并更新",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "artifact",
+      "anchor": "保存制品",
+      "entry": "berth/artifacts.py",
+      "distinct_outcome": "轮边界固定模型与数据身份",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "restore",
+      "anchor": "恢复训练",
+      "entry": "berth/recovery.py",
+      "distinct_outcome": "后继从相同模型和轮号开始",
+      "mechanism": "batch_transaction"
+    },
+    {
+      "id": "evaluate",
+      "anchor": "留出评估",
+      "entry": "berth/evaluation.py",
+      "distinct_outcome": "两行留出误差",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "infer",
+      "anchor": "固定预测",
+      "entry": "berth/inference.py",
+      "distinct_outcome": "相同行预测与评估一致",
+      "mechanism": "state_machine"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "dataset",
+      "description": "两分区均可用于独立训练及评估",
+      "observable_failure": "重复名称被拒绝"
+    },
+    {
+      "workflow_id": "node",
+      "description": "节点容量可约束实际领取",
+      "observable_failure": "重复名称被拒绝"
+    },
+    {
+      "workflow_id": "run",
+      "description": "5 行训练样本拆为 2、2、1",
+      "observable_failure": "无数据集时拒绝"
+    },
+    {
+      "workflow_id": "claim",
+      "description": "不同容量节点获得适配分片",
+      "observable_failure": "已有领取的节点不能再次领取"
+    },
+    {
+      "workflow_id": "advance",
+      "description": "截止的领取返回待发并提升后续尝试号",
+      "observable_failure": "过期提交被拒绝"
+    },
+    {
+      "workflow_id": "pause",
+      "description": "暂停后继续同一轮",
+      "observable_failure": "暂停时推进时钟拒绝"
+    },
+    {
+      "workflow_id": "submit",
+      "description": "固定当前权重执行片内梯度",
+      "observable_failure": "旧尝试拒绝"
+    },
+    {
+      "workflow_id": "commit",
+      "description": "按5个训练样本权重归约并更新",
+      "observable_failure": "未齐片时拒绝"
+    },
+    {
+      "workflow_id": "artifact",
+      "description": "轮边界固定模型与数据身份",
+      "observable_failure": "已有本轮尝试时拒绝"
+    },
+    {
+      "workflow_id": "restore",
+      "description": "后继从相同模型和轮号开始",
+      "observable_failure": "不允许目标轮不超过制品轮"
+    },
+    {
+      "workflow_id": "evaluate",
+      "description": "两行留出误差",
+      "observable_failure": "未知制品拒绝"
+    },
+    {
+      "workflow_id": "infer",
+      "description": "相同行预测与评估一致",
+      "observable_failure": "宽度不符拒绝"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "D1",
+      "task_type": "功能开发",
+      "capability_family": "片调度",
+      "subject": "片调度",
+      "state": "异构节点",
+      "invariant": "轮内覆盖无遗漏",
+      "observable": "规划及实际领取证据",
+      "primary_mechanism": "capacity",
+      "extension_seam_id": "claim",
+      "workflow_ids": [
+        "run",
+        "claim"
+      ],
+      "source_anchors": [
+        "berth/nodes.py",
+        "berth/shards.py",
+        "berth/leases.py",
+        "berth/plans.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "berth/nodes.py",
+          "berth/shards.py",
+          "berth/leases.py",
+          "berth/plans.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "D2",
+      "task_type": "功能开发",
+      "capability_family": "分叉对照",
+      "subject": "分叉对照",
+      "state": "已有模型",
+      "invariant": "同样本预测配对",
+      "observable": "可归因的差异证据",
+      "primary_mechanism": "lineage",
+      "extension_seam_id": "evaluate",
+      "workflow_ids": [
+        "restore",
+        "evaluate"
+      ],
+      "source_anchors": [
+        "berth/recovery.py",
+        "berth/evaluation.py",
+        "berth/datasets.py",
+        "berth/artifacts.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "berth/recovery.py",
+          "berth/evaluation.py",
+          "berth/datasets.py",
+          "berth/artifacts.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "D3",
+      "task_type": "功能开发",
+      "capability_family": "领取竞争",
+      "subject": "领取竞争",
+      "state": "慢节点",
+      "invariant": "同片只计一次",
+      "observable": "副本及裁决记录",
+      "primary_mechanism": "concurrency",
+      "extension_seam_id": "claim",
+      "workflow_ids": [
+        "claim",
+        "advance",
+        "submit",
+        "commit"
+      ],
+      "source_anchors": [
+        "berth/leases.py",
+        "berth/clock.py",
+        "berth/submission.py",
+        "berth/barrier.py",
+        "berth/reduction.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "berth/leases.py",
+          "berth/clock.py",
+          "berth/submission.py",
+          "berth/barrier.py",
+          "berth/reduction.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "D4",
+      "task_type": "功能开发",
+      "capability_family": "输入契约",
+      "subject": "输入契约",
+      "state": "不同特征",
+      "invariant": "同名列映射及偏置语义",
+      "observable": "热启动制品与可验证预测",
+      "primary_mechanism": "snapshot_consistency",
+      "extension_seam_id": "restore",
+      "workflow_ids": [
+        "restore",
+        "infer"
+      ],
+      "source_anchors": [
+        "berth/recovery.py",
+        "berth/artifacts.py",
+        "berth/datasets.py",
+        "berth/model.py",
+        "berth/inference.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "berth/recovery.py",
+          "berth/artifacts.py",
+          "berth/datasets.py",
+          "berth/model.py",
+          "berth/inference.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "O1",
+      "task_type": "功能优化",
+      "capability_family": "梯度裁剪与归约",
+      "subject": "梯度更新",
+      "state": "存在高贡献样本",
+      "invariant": "逐样本裁剪发生在全轮归约之前",
+      "observable": "裁剪前后贡献可复算",
+      "primary_mechanism": "policy_rules",
+      "extension_seam_id": "commit",
+      "workflow_ids": [
+        "commit",
+        "artifact"
+      ],
+      "source_anchors": [
+        "berth/gradient.py",
+        "berth/reduction.py",
+        "berth/update.py",
+        "berth/plans.py",
+        "berth/submission.py",
+        "berth/barrier.py",
+        "berth/artifacts.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "berth/gradient.py",
+          "berth/reduction.py",
+          "berth/update.py",
+          "berth/plans.py",
+          "berth/submission.py",
+          "berth/barrier.py",
+          "berth/artifacts.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "O2",
+      "task_type": "功能优化",
+      "capability_family": "节点排空",
+      "subject": "节点排空",
+      "state": "在途领取",
+      "invariant": "不再接片但有效领取可完成",
+      "observable": "异步排空状态",
+      "primary_mechanism": "resource_lifecycle",
+      "extension_seam_id": "pause",
+      "workflow_ids": [
+        "claim",
+        "pause",
+        "submit",
+        "advance"
+      ],
+      "source_anchors": [
+        "berth/nodes.py",
+        "berth/runs.py",
+        "berth/leases.py",
+        "berth/clock.py",
+        "berth/submission.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "berth/nodes.py",
+          "berth/runs.py",
+          "berth/leases.py",
+          "berth/clock.py",
+          "berth/submission.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "O3",
+      "task_type": "功能优化",
+      "capability_family": "中间制品",
+      "subject": "中间制品",
+      "state": "部分片完成",
+      "invariant": "恢复后同一轮只应用一次",
+      "observable": "轮内恢复及一致模型",
+      "primary_mechanism": "recovery_rollback",
+      "extension_seam_id": "artifact",
+      "workflow_ids": [
+        "artifact",
+        "restore",
+        "commit"
+      ],
+      "source_anchors": [
+        "berth/artifacts.py",
+        "berth/recovery.py",
+        "berth/barrier.py",
+        "berth/runs.py",
+        "berth/leases.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "berth/artifacts.py",
+          "berth/recovery.py",
+          "berth/barrier.py",
+          "berth/runs.py",
+          "berth/leases.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "Q1",
+      "task_type": "质量保障",
+      "capability_family": "训练数值",
+      "subject": "训练数值",
+      "state": "分片非均匀",
+      "invariant": "数学参考和状态转移同时成立",
+      "observable": "可重复回归验证",
+      "primary_mechanism": "policy_rules",
+      "extension_seam_id": "commit",
+      "workflow_ids": [
+        "submit",
+        "commit",
+        "advance"
+      ],
+      "source_anchors": [
+        "berth/gradient.py",
+        "berth/reduction.py",
+        "berth/update.py",
+        "berth/barrier.py",
+        "berth/leases.py",
+        "berth/clock.py",
+        "berth/submission.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "berth/gradient.py",
+          "berth/reduction.py",
+          "berth/update.py",
+          "berth/barrier.py",
+          "berth/leases.py",
+          "berth/clock.py",
+          "berth/submission.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "T1",
+      "task_type": "技术讨论",
+      "capability_family": "数值稳定性",
+      "subject": "梯度数值",
+      "state": "尺度悬殊和分片变化",
+      "invariant": "相同样本下误差和成本可解释",
+      "observable": "基于实际代码的数值归约策略设计",
+      "primary_mechanism": "versioning_audit",
+      "extension_seam_id": "commit",
+      "workflow_ids": [
+        "submit",
+        "commit",
+        "infer"
+      ],
+      "source_anchors": [
+        "berth/gradient.py",
+        "berth/model.py",
+        "berth/reduction.py",
+        "berth/update.py",
+        "berth/barrier.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "berth/gradient.py",
+          "berth/model.py",
+          "berth/reduction.py",
+          "berth/update.py",
+          "berth/barrier.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "R1",
+      "task_type": "代码重构",
+      "capability_family": "运行数据持久化",
+      "subject": "持久状态",
+      "state": "既有运行和历史",
+      "invariant": "事务一致性和稳定外部接口",
+      "observable": "按操作范围读写且旧库可继续",
+      "primary_mechanism": "batch_transaction",
+      "extension_seam_id": "commit",
+      "workflow_ids": [
+        "claim",
+        "submit",
+        "commit",
+        "restore"
+      ],
+      "source_anchors": [
+        "berth/storage.py",
+        "berth/runs.py",
+        "berth/leases.py",
+        "berth/barrier.py",
+        "berth/events.py",
+        "berth/summary.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "berth/storage.py",
+          "berth/runs.py",
+          "berth/leases.py",
+          "berth/barrier.py",
+          "berth/events.py",
+          "berth/summary.py"
+        ],
+        "functions": [
+          "perform",
+          "append",
+          "summarize"
+        ]
+      }
+    }
+  ]
+}

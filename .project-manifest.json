@@ -1,0 +1,361 @@
+{
+  "name": "梯舱",
+  "project_shape": "fullstack",
+  "modules": [
+    {
+      "id": "data",
+      "name": "训练样本契约",
+      "responsibility": "分区与行身份",
+      "paths": [
+        "berth/datasets.py",
+        "berth/validation.py",
+        "berth/identity.py"
+      ]
+    },
+    {
+      "id": "workers",
+      "name": "节点与领取",
+      "responsibility": "容量、忙闲检查与尝试约束",
+      "paths": [
+        "berth/nodes.py",
+        "berth/leases.py",
+        "berth/clock.py"
+      ]
+    },
+    {
+      "id": "schedule",
+      "name": "轮次计划",
+      "responsibility": "计划与运行状态、分片边界",
+      "paths": [
+        "berth/plans.py",
+        "berth/runs.py",
+        "berth/shards.py"
+      ]
+    },
+    {
+      "id": "numerics",
+      "name": "数值计算",
+      "responsibility": "片内梯度、归约及权重更新",
+      "paths": [
+        "berth/model.py",
+        "berth/gradient.py",
+        "berth/reduction.py",
+        "berth/update.py"
+      ]
+    },
+    {
+      "id": "execution",
+      "name": "轮次执行",
+      "responsibility": "领取结果提交与全轮屏障",
+      "paths": [
+        "berth/submission.py",
+        "berth/barrier.py"
+      ]
+    },
+    {
+      "id": "checkpoint",
+      "name": "模型制品",
+      "responsibility": "固定制品及后继运行",
+      "paths": [
+        "berth/artifacts.py",
+        "berth/recovery.py"
+      ]
+    },
+    {
+      "id": "evaluation",
+      "name": "评估与推理",
+      "responsibility": "固定制品预测与留出误差",
+      "paths": [
+        "berth/evaluation.py",
+        "berth/inference.py"
+      ]
+    },
+    {
+      "id": "persistence",
+      "name": "事务及事件",
+      "responsibility": "原子快照、序列事件及概况",
+      "paths": [
+        "berth/storage.py",
+        "berth/events.py",
+        "berth/summary.py"
+      ]
+    },
+    {
+      "id": "transport",
+      "name": "HTTP 出入口",
+      "responsibility": "操作映射、失败响应",
+      "paths": [
+        "berth/server.py",
+        "berth/routes.py",
+        "berth/respond.py",
+        "berth/errors.py",
+        "berth/__main__.py"
+      ]
+    },
+    {
+      "id": "web",
+      "name": "工作面",
+      "responsibility": "运行状态、分片和交互操作",
+      "paths": [
+        "berth/web/index.html",
+        "berth/web/berth.css",
+        "berth/web/app.js",
+        "berth/web/api.js",
+        "berth/web/view.js",
+        "berth/web/forms.js"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "dataset",
+      "name": "登记训练集",
+      "entry": "POST /api/berth/dataset",
+      "success": "两分区均可用于独立训练及评估",
+      "failure": "重复名称被拒绝",
+      "module_ids": [
+        "data",
+        "transport",
+        "persistence"
+      ],
+      "verification": "python3 -m examples.walk",
+      "steps": [
+        "从 HTTP 提交 登记训练集",
+        "领域校验及事务处理",
+        "两分区均可用于独立训练及评估"
+      ]
+    },
+    {
+      "id": "node",
+      "name": "登记节点",
+      "entry": "POST /api/berth/node",
+      "success": "节点容量可约束实际领取",
+      "failure": "重复名称被拒绝",
+      "module_ids": [
+        "workers",
+        "persistence",
+        "transport"
+      ],
+      "verification": "python3 -m examples.walk",
+      "steps": [
+        "从 HTTP 提交 登记节点",
+        "领域校验及事务处理",
+        "节点容量可约束实际领取"
+      ]
+    },
+    {
+      "id": "run",
+      "name": "建立运行",
+      "entry": "POST /api/berth/run",
+      "success": "5 行训练样本拆为 2、2、1",
+      "failure": "无数据集时拒绝",
+      "module_ids": [
+        "data",
+        "schedule",
+        "numerics",
+        "persistence",
+        "transport"
+      ],
+      "verification": "python3 -m examples.walk",
+      "steps": [
+        "从 HTTP 提交 建立运行",
+        "领域校验及事务处理",
+        "5 行训练样本拆为 2、2、1"
+      ]
+    },
+    {
+      "id": "claim",
+      "name": "领取分片",
+      "entry": "POST /api/berth/claim",
+      "success": "不同容量节点获得适配分片",
+      "failure": "已有领取的节点不能再次领取",
+      "module_ids": [
+        "workers",
+        "schedule",
+        "persistence",
+        "transport"
+      ],
+      "verification": "python3 -m examples.walk",
+      "steps": [
+        "从 HTTP 提交 领取分片",
+        "领域校验及事务处理",
+        "不同容量节点获得适配分片"
+      ]
+    },
+    {
+      "id": "advance",
+      "name": "租期回收",
+      "entry": "POST /api/berth/advance",
+      "success": "截止的领取返回待发并提升后续尝试号",
+      "failure": "过期提交被拒绝",
+      "module_ids": [
+        "workers",
+        "schedule",
+        "execution",
+        "persistence",
+        "transport"
+      ],
+      "verification": "python3 -m examples.walk",
+      "steps": [
+        "从 HTTP 提交 租期回收",
+        "领域校验及事务处理",
+        "截止的领取返回待发并提升后续尝试号"
+      ]
+    },
+    {
+      "id": "pause",
+      "name": "暂停及继续",
+      "entry": "POST /api/berth/pause / resume",
+      "success": "暂停后继续同一轮",
+      "failure": "暂停时推进时钟拒绝",
+      "module_ids": [
+        "workers",
+        "schedule",
+        "transport",
+        "persistence"
+      ],
+      "verification": "python3 -m examples.walk",
+      "steps": [
+        "从 HTTP 提交 暂停及继续",
+        "领域校验及事务处理",
+        "暂停后继续同一轮"
+      ]
+    },
+    {
+      "id": "submit",
+      "name": "梯度提交",
+      "entry": "POST /api/berth/submit",
+      "success": "固定当前权重执行片内梯度",
+      "failure": "旧尝试拒绝",
+      "module_ids": [
+        "workers",
+        "execution",
+        "data",
+        "numerics",
+        "persistence",
+        "transport"
+      ],
+      "verification": "python3 -m examples.walk",
+      "steps": [
+        "从 HTTP 提交 梯度提交",
+        "领域校验及事务处理",
+        "固定当前权重执行片内梯度"
+      ]
+    },
+    {
+      "id": "commit",
+      "name": "轮次屏障",
+      "entry": "POST /api/berth/commit",
+      "success": "按5个训练样本权重归约并更新",
+      "failure": "未齐片时拒绝",
+      "module_ids": [
+        "schedule",
+        "execution",
+        "numerics",
+        "persistence",
+        "transport"
+      ],
+      "verification": "python3 -m examples.walk",
+      "steps": [
+        "从 HTTP 提交 轮次屏障",
+        "领域校验及事务处理",
+        "按5个训练样本权重归约并更新"
+      ]
+    },
+    {
+      "id": "artifact",
+      "name": "保存制品",
+      "entry": "POST /api/berth/artifact",
+      "success": "轮边界固定模型与数据身份",
+      "failure": "已有本轮尝试时拒绝",
+      "module_ids": [
+        "schedule",
+        "checkpoint",
+        "data",
+        "persistence",
+        "transport"
+      ],
+      "verification": "python3 -m examples.walk",
+      "steps": [
+        "从 HTTP 提交 保存制品",
+        "领域校验及事务处理",
+        "轮边界固定模型与数据身份"
+      ]
+    },
+    {
+      "id": "restore",
+      "name": "恢复训练",
+      "entry": "POST /api/berth/restore",
+      "success": "后继从相同模型和轮号开始",
+      "failure": "不允许目标轮不超过制品轮",
+      "module_ids": [
+        "checkpoint",
+        "schedule",
+        "data",
+        "persistence",
+        "transport"
+      ],
+      "verification": "python3 -m examples.walk",
+      "steps": [
+        "从 HTTP 提交 恢复训练",
+        "领域校验及事务处理",
+        "后继从相同模型和轮号开始"
+      ]
+    },
+    {
+      "id": "evaluate",
+      "name": "留出评估",
+      "entry": "POST /api/berth/evaluate",
+      "success": "两行留出误差",
+      "failure": "未知制品拒绝",
+      "module_ids": [
+        "checkpoint",
+        "evaluation",
+        "numerics",
+        "data",
+        "persistence",
+        "transport"
+      ],
+      "verification": "python3 -m examples.walk",
+      "steps": [
+        "从 HTTP 提交 留出评估",
+        "领域校验及事务处理",
+        "两行留出误差"
+      ]
+    },
+    {
+      "id": "infer",
+      "name": "固定预测",
+      "entry": "POST /api/berth/infer",
+      "success": "相同行预测与评估一致",
+      "failure": "宽度不符拒绝",
+      "module_ids": [
+        "checkpoint",
+        "evaluation",
+        "numerics",
+        "data",
+        "transport"
+      ],
+      "verification": "python3 -m examples.walk",
+      "steps": [
+        "从 HTTP 提交 固定预测",
+        "领域校验及事务处理",
+        "相同行预测与评估一致"
+      ]
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "state_machine",
+      "resource_lifecycle",
+      "concurrency",
+      "versioning_audit",
+      "recovery_rollback",
+        "time_semantics",
+      "capacity",
+      "snapshot_consistency",
+      "batch_transaction",
+      "policy_rules"
+    ]
+  }
+}

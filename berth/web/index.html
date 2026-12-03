@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>梯舱 · 同步训练</title><link rel="stylesheet" href="/berth.css"></head>
+<body><header><div class="brand"><span class="mark">▥</span> 梯舱 <small>同步训练工作面</small></div><div id="clock" class="clock">逻辑时钟 0</div><button id="refresh">刷新状态</button></header>
+<main><aside><div class="section-title">训练运行 <span id="run-count"></span></div><div id="runs"></div><hr><div class="section-title">工作节点</div><div id="nodes"></div><hr><div class="section-title">固定模型制品</div><div id="artifacts"></div></aside>
+<section class="workspace"><div class="eyebrow">轮次进度</div><div id="detail" class="details"></div><section class="panel"><h2>当前轮分片</h2><div id="shards"></div></section><section class="panel"><h2>归约记录</h2><div id="history"></div></section><section class="panel"><h2>训练事件</h2><div id="events"></div></section></section>
+<aside class="operations"><div class="section-title">执行操作</div><label for="action">操作类型</label><select id="action"></select><form id="operation"><div id="fields"></div><button class="primary" type="submit">执行</button></form><p id="feedback" role="status"></p><div class="section-title">最近结果</div><pre id="response">等待操作</pre></aside></main>
+<script type="module" src="/app.js"></script></body></html>
