@@ -58,6 +58,18 @@
     {
       "workflow_id": "infer",
       "command": "python3 -m examples.walk"
+    },
+    {
+      "workflow_id": "contract-plan",
+      "command": "python3 -m examples.contract"
+    },
+    {
+      "workflow_id": "warmstart",
+      "command": "python3 -m examples.contract"
+    },
+    {
+      "workflow_id": "contract-library-tests",
+      "command": "python3 -m tests.test_contract"
     }
   ]
 }

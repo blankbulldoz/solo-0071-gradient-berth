@@ -62,6 +62,17 @@
       ]
     },
     {
+      "id": "contract",
+      "name": "跨输入契约热启动",
+      "responsibility": "线性契约迁移、完整性裁决、留出上限决策与新数据身份绑定",
+      "paths": [
+        "berth/contract.py",
+        "examples/contract.py",
+        "tests/test_contract.py",
+        "CONTRACT_WARMSTART.md"
+      ]
+    },
+    {
       "id": "evaluation",
       "name": "评估与推理",
       "responsibility": "固定制品预测与留出误差",
@@ -341,6 +352,48 @@
         "从 HTTP 提交 固定预测",
         "领域校验及事务处理",
         "相同行预测与评估一致"
+      ]
+    },
+    {
+      "id": "contract-plan",
+      "name": "跨契约分析",
+      "entry": "POST /api/berth/contract_plan",
+      "success": "给出精确迁移权重偏置、可复算推导、配对核验与候选近似",
+      "failure": "旧制品或新数据集不存在、关系引用未知特征或重复时拒绝",
+      "module_ids": [
+        "contract",
+        "checkpoint",
+        "data",
+        "numerics",
+        "persistence",
+        "transport"
+      ],
+      "verification": "python3 -m examples.contract",
+      "steps": [
+        "提交旧制品、新数据集与旧到新线性关系",
+        "代数迁移并按行身份配对核验",
+        "完整契约给精确模型；不完整列出不可确定旧贡献与候选误差"
+      ]
+    },
+    {
+      "id": "warmstart",
+      "name": "跨契约热启动决策",
+      "entry": "POST /api/berth/warmstart",
+      "success": "上限内显式接受 exact/drop/fit 生成绑定新数据的制品，或 reject 留痕",
+      "failure": "近似留出误差超过操作者给定上限时拒绝建制品；不完整契约禁止 exact",
+      "module_ids": [
+        "contract",
+        "checkpoint",
+        "evaluation",
+        "persistence",
+        "transport",
+        "web"
+      ],
+      "verification": "python3 -m examples.contract",
+      "steps": [
+        "操作者在留出误差上限内选择精确/近似或拒绝",
+        "服务复核候选留出误差并落库契约制品与审计记录",
+        "新制品与后续恢复运行绑定新数据身份，旧制品继续推理"
       ]
     }
   ],
