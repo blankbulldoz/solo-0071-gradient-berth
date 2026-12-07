@@ -20,3 +20,8 @@ def vector(value, width):
 def name(value):
     require(isinstance(value, str) and 0 < len(value.strip()) <= 80, '名称长度无效')
     return value.strip()
+
+
+def flag(value, label):
+    require(type(value) is bool, f'{label}须为布尔值')
+    return value

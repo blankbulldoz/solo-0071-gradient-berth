@@ -11,4 +11,12 @@ def register(state, body):
 
 
 def is_busy(state, node_id):
-    return any(shard['status']=='leased' and shard['lease']['node']==node_id for run in state['runs'].values() for shard in run['shards'])
+    for run in state['runs'].values():
+        for shard in run['shards']:
+            if shard['status'] != 'leased':
+                continue
+            if shard['lease'] is not None and shard['lease']['node'] == node_id:
+                return True
+            if any(lease['node'] == node_id for lease in shard.get('backups', [])):
+                return True
+    return False

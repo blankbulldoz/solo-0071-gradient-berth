@@ -13,6 +13,9 @@ def create(state, body, checkpoint=None):
     model = initial(len(data['features'])) if checkpoint is None else checkpoint['model']
     offset = 0 if checkpoint is None else checkpoint['round']
     run = {'id':key,'plan':plan,'round':offset+1,'completed':offset,'model':model,'status':'running','history':[],'shards':split(data,plan['shard_size'],offset+1),'parent':checkpoint['id'] if checkpoint else None}
+    if plan.get('redundant'):
+        run['spare_budget']=plan['spare_budget']
+        run['spare_spent']=0
     state['runs'][key] = run
     append(state,'created',key,parent=run['parent'])
     return run

@@ -20,4 +20,6 @@ def commit(state, body):
     else:
         run['round']+=1
         run['shards']=split(state['datasets'][run['plan']['dataset']],run['plan']['shard_size'],run['round'])
+        if run['plan'].get('redundant'):
+            run['spare_spent']=0
     return run
