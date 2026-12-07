@@ -10,7 +10,7 @@ def claim(state, body):
     active(run)
     node = body['node']
     require(node in state['nodes'],'节点不存在')
-    require(not is_busy(state,node),'节点已有在途分片')
+    require(not is_busy(state,node,run['id']),'节点已有在途分片')
     expiry = state['clock'] + integer(body['ttl'],1,1000,'租期')
     candidates=[s for s in run['shards'] if s['status']=='waiting' and len(s['rows'])<=state['nodes'][node]['capacity']]
     require(candidates,'没有适合该节点的待发分片')
