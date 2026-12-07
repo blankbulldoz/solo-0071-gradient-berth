@@ -11,4 +11,10 @@ def register(state, body):
 
 
 def is_busy(state, node_id):
-    return any(shard['status']=='leased' and shard['lease']['node']==node_id for run in state['runs'].values() for shard in run['shards'])
+    # 新存储用 shard 表上的部分唯一索引/关系查询回答这个跨运行不变量，
+    # 无需装载所有运行的全部分片；普通字典状态保留旧的全量扫描。
+    active_lease_exists = getattr(state, 'active_lease_exists', None)
+    if active_lease_exists is not None:
+        return active_lease_exists(node_id)
+    return any(shard['status'] == 'leased' and shard['lease']['node'] == node_id
+               for run in state['runs'].values() for shard in run['shards'])

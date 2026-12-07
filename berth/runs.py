@@ -32,5 +32,8 @@ def set_paused(state, body, paused):
     expected = 'running' if paused else 'paused'
     require(run['status']==expected,'当前运行状态不允许此操作')
     run['status'] = 'paused' if paused else 'running'
-    append(state,run['status'],run['id'])
+    append(state, run['status'], run['id'])
+    attach_history = getattr(state, 'attach_history', None)
+    if attach_history is not None:
+        attach_history(run)
     return run
