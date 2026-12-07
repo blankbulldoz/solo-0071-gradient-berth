@@ -7,9 +7,11 @@
     ".js",
     ".css"
   ],
-  "build_command": "python3 -m compileall -q berth examples",
+  "build_command": "python3 -m compileall -q berth examples tests",
   "run_command": "python3 -m berth",
-  "testing": "deferred",
+  "testing": "python3 tests/run_regression.py",
+  "test_unittest": "python3 -m unittest tests.test_regression -v",
+  "example_smoke": "python3 -m examples.walk",
   "workflow_checks": [
     {
       "workflow_id": "dataset",
