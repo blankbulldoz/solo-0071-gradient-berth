@@ -2,7 +2,16 @@ from .runs import get, active
 from .reduction import aggregate
 from .update import descend
 from .shards import split
+from .scheduling import materialize
 from .events import append
+
+
+def next_shards(state, run):
+    plan = run['plan']
+    data = state['datasets'][plan['dataset']]
+    if plan.get('schedule'):
+        return materialize(state['schedules'][plan['schedule']], run['round'])
+    return split(data, plan['shard_size'], run['round'])
 
 
 def commit(state, body):
@@ -19,5 +28,5 @@ def commit(state, body):
         run['shards']=[]
     else:
         run['round']+=1
-        run['shards']=split(state['datasets'][run['plan']['dataset']],run['plan']['shard_size'],run['round'])
+        run['shards']=next_shards(state,run)
     return run

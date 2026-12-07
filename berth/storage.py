@@ -4,7 +4,7 @@ import json
 
 
 def fresh():
-    return {'clock':0,'next_run':1,'datasets':{},'nodes':{},'runs':{},'artifacts':{},'evaluations':{},'events':[]}
+    return {'clock':0,'next_run':1,'datasets':{},'nodes':{},'runs':{},'schedules':{},'artifacts':{},'evaluations':{},'events':[]}
 
 
 class Store:
