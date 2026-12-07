@@ -1,0 +1,79 @@
+{
+  "package": "drain-handover",
+  "episode": "D0002",
+  "database": "/workspace/evidence/drain-handover.sqlite3",
+  "title": "第二次维护（正式排空，截止触发交接）",
+  "spec": {
+    "requested_clock": 15,
+    "deadline": 24,
+    "claim_at_clock": 13,
+    "claim_ttl": 12,
+    "lease_deadline": 25
+  },
+  "final_state": {
+    "deadline": 24,
+    "id": "D0002",
+    "node": "值守甲",
+    "note": "第二次维护（正式排空）",
+    "ready_at": 24,
+    "releases": [
+      {
+        "attempt": 1,
+        "drain_deadline": 24,
+        "lease_deadline": 25,
+        "node": "值守甲",
+        "reason": "drain_deadline",
+        "released_at": 24,
+        "run": "R0002",
+        "shard": "1.1"
+      }
+    ],
+    "requested_at": 15,
+    "resumed_at": null,
+    "status": "ready",
+    "status_label": "可维护",
+    "blockers": [],
+    "blocker_count": 0,
+    "maintenance_ready": true
+  },
+  "events": [
+    {
+      "clock": 15,
+      "deadline": 24,
+      "drain": "D0002",
+      "kind": "drain_requested",
+      "node": "值守甲",
+      "note": "第二次维护（正式排空）",
+      "run": null,
+      "seq": 10
+    },
+    {
+      "attempt": 1,
+      "clock": 24,
+      "drain": "D0002",
+      "drain_deadline": 24,
+      "kind": "drain_released",
+      "lease_deadline": 25,
+      "node": "值守甲",
+      "reason": "drain_deadline",
+      "run": "R0002",
+      "seq": 11,
+      "shard": "1.1"
+    },
+    {
+      "at": 24,
+      "clock": 24,
+      "drain": "D0002",
+      "kind": "drain_ready",
+      "node": "值守甲",
+      "run": null,
+      "seq": 12
+    }
+  ],
+  "clock_18_observation": "钟 18 时钟 13 的领取仍有效（lease_check remaining=7）",
+  "clock_24_observation": "钟 24 由 drain_released 按 D0002 规则释放，接手乙 尝试 2 接走",
+  "old_holder_results": {
+    "after_release_before_takeover": "分片未在有效领取中",
+    "after_takeover": "领取身份或期限无效"
+  }
+}

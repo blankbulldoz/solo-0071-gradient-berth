@@ -1,0 +1,699 @@
+{
+  "package": "drain-handover",
+  "db": "/workspace/evidence/drain-handover.sqlite3",
+  "timeline": [
+    {
+      "clock": 0,
+      "text": "准备：值守甲 在 R0001 领取 1.1（ttl=50）并立即提交，节点恢复空闲"
+    },
+    {
+      "clock": 10,
+      "text": "★ 第一次维护：值守甲 请求排空 D0001，排空最晚时钟 = 18"
+    },
+    {
+      "clock": 12,
+      "text": "★ 维护取消：drain_resume 恢复值守甲 的调度，D0001 记为 resumed，截止 18 作废"
+    },
+    {
+      "clock": 13,
+      "text": "★ 值守甲 从另一个运行 R0002 领取 1.1，选择 ttl=12 → 租约截止 25"
+    },
+    {
+      "clock": 13,
+      "text": "  选约理由：25 > 18（第一轮截止经过时仍有效）且 25 > 24（自然到期不抢先于第二轮排空截止，24 的释放只能来自 D0002 规则）"
+    },
+    {
+      "clock": 15,
+      "text": "★ 第二次维护：值守甲 再次请求排空 D0002，最晚时钟 = 24；钟 13 的领取成为在途阻塞"
+    },
+    {
+      "clock": 15,
+      "text": "■ 重启服务进程并重新打开同一 SQLite 证据库（不重置状态）"
+    },
+    {
+      "clock": 18,
+      "text": "★ 推进到 18：D0001 的截止 18 因场次已恢复而作废；D0002 截止 24 未到；钟 13 租约截止 25 未到期"
+    },
+    {
+      "clock": 24,
+      "text": "★ 推进到 24：租约自然截止 25 仍未到，释放只能由 D0002 的排空截止触发"
+    },
+    {
+      "clock": 24,
+      "text": "旧持有人 值守甲 立即以原身份再提交 → 明确拒绝"
+    },
+    {
+      "clock": 24,
+      "text": "其他节点 接手乙（容量 2）接走 R-B/1.1，尝试号 1→2，租约截止 32"
+    },
+    {
+      "clock": 24,
+      "text": "旧持有人在他人新尝试后再次提交 → 明确拒绝（身份/期限不匹配）"
+    },
+    {
+      "clock": 24,
+      "text": "新持有人 接手乙 以尝试 2 正常提交该片（真实梯度，只计一次）"
+    },
+    {
+      "clock": 24,
+      "text": "其他运行继续：R0001 剩余 1.2/1.3 由 接手乙 完成并归约进入第 2 轮"
+    },
+    {
+      "clock": 24,
+      "text": "第三个运行 R0003 由 旁线丙 独立完成整轮归约"
+    }
+  ],
+  "episodes": {
+    "D0001": {
+      "title": "第一次维护（请求后取消）",
+      "spec": {
+        "requested_clock": 10,
+        "deadline": 18,
+        "resumed_clock": 12
+      },
+      "final_state": {
+        "deadline": 18,
+        "id": "D0001",
+        "node": "值守甲",
+        "note": "第一次维护（随后取消）",
+        "ready_at": 10,
+        "releases": [],
+        "requested_at": 10,
+        "resumed_at": 12,
+        "status": "resumed",
+        "status_label": "已恢复调度",
+        "blockers": [],
+        "blocker_count": 0,
+        "maintenance_ready": false
+      },
+      "events": [
+        {
+          "clock": 10,
+          "deadline": 18,
+          "drain": "D0001",
+          "kind": "drain_requested",
+          "node": "值守甲",
+          "note": "第一次维护（随后取消）",
+          "run": null,
+          "seq": 6
+        },
+        {
+          "at": 10,
+          "clock": 10,
+          "drain": "D0001",
+          "kind": "drain_ready",
+          "node": "值守甲",
+          "run": null,
+          "seq": 7
+        },
+        {
+          "clock": 12,
+          "deadline": 18,
+          "drain": "D0001",
+          "kind": "drain_resumed",
+          "node": "值守甲",
+          "requested_at": 10,
+          "run": null,
+          "seq": 8
+        }
+      ],
+      "clock_18_observation": "截止 18 经过时无释放（场次已于 12 resumed，截止作废）"
+    },
+    "D0002": {
+      "title": "第二次维护（正式排空，截止触发交接）",
+      "spec": {
+        "requested_clock": 15,
+        "deadline": 24,
+        "claim_at_clock": 13,
+        "claim_ttl": 12,
+        "lease_deadline": 25
+      },
+      "final_state": {
+        "deadline": 24,
+        "id": "D0002",
+        "node": "值守甲",
+        "note": "第二次维护（正式排空）",
+        "ready_at": 24,
+        "releases": [
+          {
+            "attempt": 1,
+            "drain_deadline": 24,
+            "lease_deadline": 25,
+            "node": "值守甲",
+            "reason": "drain_deadline",
+            "released_at": 24,
+            "run": "R0002",
+            "shard": "1.1"
+          }
+        ],
+        "requested_at": 15,
+        "resumed_at": null,
+        "status": "ready",
+        "status_label": "可维护",
+        "blockers": [],
+        "blocker_count": 0,
+        "maintenance_ready": true
+      },
+      "events": [
+        {
+          "clock": 15,
+          "deadline": 24,
+          "drain": "D0002",
+          "kind": "drain_requested",
+          "node": "值守甲",
+          "note": "第二次维护（正式排空）",
+          "run": null,
+          "seq": 10
+        },
+        {
+          "attempt": 1,
+          "clock": 24,
+          "drain": "D0002",
+          "drain_deadline": 24,
+          "kind": "drain_released",
+          "lease_deadline": 25,
+          "node": "值守甲",
+          "reason": "drain_deadline",
+          "run": "R0002",
+          "seq": 11,
+          "shard": "1.1"
+        },
+        {
+          "at": 24,
+          "clock": 24,
+          "drain": "D0002",
+          "kind": "drain_ready",
+          "node": "值守甲",
+          "run": null,
+          "seq": 12
+        }
+      ],
+      "clock_18_observation": "钟 18 时钟 13 的领取仍有效（lease_check remaining=7）",
+      "clock_24_observation": "钟 24 由 drain_released 按 D0002 规则释放，接手乙 尝试 2 接走",
+      "old_holder_results": {
+        "after_release_before_takeover": "分片未在有效领取中",
+        "after_takeover": "领取身份或期限无效"
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "准备片已提交",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "D0001 编号与请求时钟",
+      "passed": true,
+      "detail": "{'id': 'D0001', 'node': '值守甲', 'requested_at': 10, 'deadline': 18, 'note': '第一次维护（随后取消）', 'status': 'ready', 'ready_at': 10, 'resumed_at': None, 'releases': [], 'status_label': '可维护', 'blockers': [], 'blocker_count': 0, 'maintenance_ready': True}"
+    },
+    {
+      "name": "D0001 无在途阻塞，请求即收敛可维护",
+      "passed": true,
+      "detail": "{'id': 'D0001', 'node': '值守甲', 'requested_at': 10, 'deadline': 18, 'note': '第一次维护（随后取消）', 'status': 'ready', 'ready_at': 10, 'resumed_at': None, 'releases': [], 'status_label': '可维护', 'blockers': [], 'blocker_count': 0, 'maintenance_ready': True}"
+    },
+    {
+      "name": "D0001 状态 resumed 且恢复时钟为 12",
+      "passed": true,
+      "detail": "{'deadline': 18, 'id': 'D0001', 'node': '值守甲', 'note': '第一次维护（随后取消）', 'ready_at': 10, 'releases': [], 'requested_at': 10, 'resumed_at': 12, 'status': 'resumed', 'status_label': '已恢复调度', 'blockers': [], 'blocker_count': 0, 'maintenance_ready': False}"
+    },
+    {
+      "name": "新领取为 R-B/1.1/尝试1/截止25",
+      "passed": true,
+      "detail": "{'run': 'R0002', 'shard': '1.1', 'node': '值守甲', 'attempt': 1, 'deadline': 25, 'ttl': 12}"
+    },
+    {
+      "name": "D0002 请求时钟 15、截止 24、排空中",
+      "passed": true,
+      "detail": "{'id': 'D0002', 'node': '值守甲', 'requested_at': 15, 'deadline': 24, 'note': '第二次维护（正式排空）', 'status': 'draining', 'ready_at': None, 'resumed_at': None, 'releases': [], 'status_label': '排空中', 'blockers': [{'run': 'R0002', 'shard': '1.1', 'attempt': 1, 'node': '值守甲', 'deadline': 25, 'clock': 15, 'remaining': 10}], 'blocker_count': 1, 'maintenance_ready': False}"
+    },
+    {
+      "name": "D0002 阻塞恰为钟 13 的 R-B 领取（剩余 10）",
+      "passed": true,
+      "detail": "[{'run': 'R0002', 'shard': '1.1', 'attempt': 1, 'node': '值守甲', 'deadline': 25, 'clock': 15, 'remaining': 10}]"
+    },
+    {
+      "name": "第二次排空中拒绝新领取",
+      "passed": true,
+      "detail": "节点 值守甲 正在排空（D0002），已停止分配新片"
+    },
+    {
+      "name": "重启后逻辑时钟仍为 15",
+      "passed": true,
+      "detail": "15"
+    },
+    {
+      "name": "重启后两场排空记录均在",
+      "passed": true,
+      "detail": "{'D0001': ('resumed', 18), 'D0002': ('draining', 24)}"
+    },
+    {
+      "name": "重启后钟 13 的领取仍在（leased/值守甲/尝试1/截止25）",
+      "passed": true,
+      "detail": "{'attempt': 1, 'deadline': 25, 'node': '值守甲'}"
+    },
+    {
+      "name": "证据库文件已持久化（8192 字节）",
+      "passed": true,
+      "detail": "8192"
+    },
+    {
+      "name": "钟 18 无普通到期",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "钟 18 无任何排空释放（旧截止不得误伤第二轮领取）",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "钟 18 第二轮领取仍为有效 leased 身份",
+      "passed": true,
+      "detail": "{'attempt': 1, 'deadline': 25, 'node': '值守甲'}"
+    },
+    {
+      "name": "只读核验：钟 18 该领取 valid=true，剩余 7 个时钟",
+      "passed": true,
+      "detail": "{'valid': True, 'clock': 18, 'run': 'R0002', 'shard': '1.1', 'node': '值守甲', 'attempt': 1, 'deadline': 25, 'remaining': 7}"
+    },
+    {
+      "name": "D0001 审计链完整且释放台账为空",
+      "passed": true,
+      "detail": "['drain_requested', 'drain_ready', 'drain_resumed']"
+    },
+    {
+      "name": "钟 24 无普通租期到期（排除自然到期解释）",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "钟 24 恰好 1 条排空释放",
+      "passed": true,
+      "detail": "[{'seq': 11, 'clock': 24, 'kind': 'drain_released', 'run': 'R0002', 'drain': 'D0002', 'node': '值守甲', 'shard': '1.1', 'attempt': 1, 'lease_deadline': 25, 'drain_deadline': 24, 'reason': 'drain_deadline'}]"
+    },
+    {
+      "name": "释放事件严格归属 D0002/R-B/1.1/旧尝试1，双截止字段完整",
+      "passed": true,
+      "detail": "{'seq': 11, 'clock': 24, 'kind': 'drain_released', 'run': 'R0002', 'drain': 'D0002', 'node': '值守甲', 'shard': '1.1', 'attempt': 1, 'lease_deadline': 25, 'drain_deadline': 24, 'reason': 'drain_deadline'}"
+    },
+    {
+      "name": "分片回到待发、租约清空",
+      "passed": true,
+      "detail": "{'attempt': 1, 'id': '1.1', 'lease': None, 'result': None, 'rows': ['g0', 'g1'], 'status': 'waiting'}"
+    },
+    {
+      "name": "D0002 收敛 ready@24，值守人员此刻可对值守甲 维护",
+      "passed": true,
+      "detail": "{'deadline': 24, 'id': 'D0002', 'node': '值守甲', 'note': '第二次维护（正式排空）', 'ready_at': 24, 'releases': [{'attempt': 1, 'drain_deadline': 24, 'lease_deadline': 25, 'node': '值守甲', 'reason': 'drain_deadline', 'released_at': 24, 'run': 'R0002', 'shard': '1.1'}], 'requested_at': 15, 'resumed_at': None, 'status': 'ready', 'status_label': '可维护', 'blockers': [], 'blocker_count': 0, 'maintenance_ready': True}"
+    },
+    {
+      "name": "D0002 释放台账记录该次交接",
+      "passed": true,
+      "detail": "[{'attempt': 1, 'drain_deadline': 24, 'lease_deadline': 25, 'node': '值守甲', 'reason': 'drain_deadline', 'released_at': 24, 'run': 'R0002', 'shard': '1.1'}]"
+    },
+    {
+      "name": "D0001 始终保持 resumed、未被 24 影响",
+      "passed": true,
+      "detail": "{'deadline': 18, 'id': 'D0001', 'node': '值守甲', 'note': '第一次维护（随后取消）', 'ready_at': 10, 'releases': [], 'requested_at': 10, 'resumed_at': 12, 'status': 'resumed', 'status_label': '已恢复调度', 'blockers': [], 'blocker_count': 0, 'maintenance_ready': False}"
+    },
+    {
+      "name": "释放后旧提交：400「分片未在有效领取中」",
+      "passed": true,
+      "detail": "分片未在有效领取中"
+    },
+    {
+      "name": "释放后旧身份核验同样明确无效",
+      "passed": true,
+      "detail": "分片未在有效领取中"
+    },
+    {
+      "name": "接手领取成功且尝试号为 2",
+      "passed": true,
+      "detail": "{'node': '接手乙', 'deadline': 32, 'attempt': 2}"
+    },
+    {
+      "name": "被接走后旧身份提交：400「领取身份或期限无效」",
+      "passed": true,
+      "detail": "领取身份或期限无效"
+    },
+    {
+      "name": "被接走后旧身份核验：400「领取身份或期限无效」",
+      "passed": true,
+      "detail": "领取身份或期限无效"
+    },
+    {
+      "name": "接手片提交成功且样本数为 2",
+      "passed": true,
+      "detail": "{'n': 2, 'weight': [-0.41666666666666663, -2.09375], 'bias': -2.25, 'loss': 1.28125}"
+    },
+    {
+      "name": "值守甲 仍处 D0002 排空（ready 未恢复），不能再领新片",
+      "passed": true,
+      "detail": "节点 值守甲 正在排空（D0002），已停止分配新片"
+    },
+    {
+      "name": "R-A 整轮归约完成（n=5）并进入第 2 轮",
+      "passed": true,
+      "detail": "{'completed': 1, 'round': 2}"
+    },
+    {
+      "name": "R-C 在排空交接同期独立推进并完成一轮",
+      "passed": true,
+      "detail": "{'completed': 1, 'round': 2}"
+    }
+  ],
+  "final_overview": {
+    "clock": 24,
+    "runs": [
+      {
+        "id": "R0001",
+        "status": "running",
+        "round": 2,
+        "completed": 1,
+        "counts": {
+          "waiting": 3
+        }
+      },
+      {
+        "id": "R0002",
+        "status": "running",
+        "round": 1,
+        "completed": 0,
+        "counts": {
+          "done": 1,
+          "waiting": 2
+        }
+      },
+      {
+        "id": "R0003",
+        "status": "running",
+        "round": 2,
+        "completed": 1,
+        "counts": {
+          "waiting": 3
+        }
+      }
+    ],
+    "drains": [
+      {
+        "deadline": 18,
+        "id": "D0001",
+        "node": "值守甲",
+        "note": "第一次维护（随后取消）",
+        "ready_at": 10,
+        "releases": [],
+        "requested_at": 10,
+        "resumed_at": 12,
+        "status": "resumed",
+        "status_label": "已恢复调度",
+        "blockers": [],
+        "blocker_count": 0,
+        "maintenance_ready": false
+      },
+      {
+        "deadline": 24,
+        "id": "D0002",
+        "node": "值守甲",
+        "note": "第二次维护（正式排空）",
+        "ready_at": 24,
+        "releases": [
+          {
+            "attempt": 1,
+            "drain_deadline": 24,
+            "lease_deadline": 25,
+            "node": "值守甲",
+            "reason": "drain_deadline",
+            "released_at": 24,
+            "run": "R0002",
+            "shard": "1.1"
+          }
+        ],
+        "requested_at": 15,
+        "resumed_at": null,
+        "status": "ready",
+        "status_label": "可维护",
+        "blockers": [],
+        "blocker_count": 0,
+        "maintenance_ready": true
+      }
+    ],
+    "events": [
+      {
+        "clock": 0,
+        "kind": "created",
+        "parent": null,
+        "run": "R0001",
+        "seq": 1
+      },
+      {
+        "clock": 0,
+        "kind": "created",
+        "parent": null,
+        "run": "R0002",
+        "seq": 2
+      },
+      {
+        "clock": 0,
+        "kind": "created",
+        "parent": null,
+        "run": "R0003",
+        "seq": 3
+      },
+      {
+        "attempt": 1,
+        "clock": 0,
+        "deadline": 50,
+        "kind": "claimed",
+        "node": "值守甲",
+        "run": "R0001",
+        "seq": 4,
+        "shard": "1.1"
+      },
+      {
+        "attempt": 1,
+        "clock": 0,
+        "kind": "submitted",
+        "loss": 1.28125,
+        "n": 2,
+        "run": "R0001",
+        "seq": 5,
+        "shard": "1.1"
+      },
+      {
+        "clock": 10,
+        "deadline": 18,
+        "drain": "D0001",
+        "kind": "drain_requested",
+        "node": "值守甲",
+        "note": "第一次维护（随后取消）",
+        "run": null,
+        "seq": 6
+      },
+      {
+        "at": 10,
+        "clock": 10,
+        "drain": "D0001",
+        "kind": "drain_ready",
+        "node": "值守甲",
+        "run": null,
+        "seq": 7
+      },
+      {
+        "clock": 12,
+        "deadline": 18,
+        "drain": "D0001",
+        "kind": "drain_resumed",
+        "node": "值守甲",
+        "requested_at": 10,
+        "run": null,
+        "seq": 8
+      },
+      {
+        "attempt": 1,
+        "clock": 13,
+        "deadline": 25,
+        "kind": "claimed",
+        "node": "值守甲",
+        "run": "R0002",
+        "seq": 9,
+        "shard": "1.1"
+      },
+      {
+        "clock": 15,
+        "deadline": 24,
+        "drain": "D0002",
+        "kind": "drain_requested",
+        "node": "值守甲",
+        "note": "第二次维护（正式排空）",
+        "run": null,
+        "seq": 10
+      },
+      {
+        "attempt": 1,
+        "clock": 24,
+        "drain": "D0002",
+        "drain_deadline": 24,
+        "kind": "drain_released",
+        "lease_deadline": 25,
+        "node": "值守甲",
+        "reason": "drain_deadline",
+        "run": "R0002",
+        "seq": 11,
+        "shard": "1.1"
+      },
+      {
+        "at": 24,
+        "clock": 24,
+        "drain": "D0002",
+        "kind": "drain_ready",
+        "node": "值守甲",
+        "run": null,
+        "seq": 12
+      },
+      {
+        "attempt": 2,
+        "clock": 24,
+        "deadline": 32,
+        "kind": "claimed",
+        "node": "接手乙",
+        "run": "R0002",
+        "seq": 13,
+        "shard": "1.1"
+      },
+      {
+        "attempt": 2,
+        "clock": 24,
+        "kind": "submitted",
+        "loss": 1.28125,
+        "n": 2,
+        "run": "R0002",
+        "seq": 14,
+        "shard": "1.1"
+      },
+      {
+        "attempt": 1,
+        "clock": 24,
+        "deadline": 74,
+        "kind": "claimed",
+        "node": "接手乙",
+        "run": "R0001",
+        "seq": 15,
+        "shard": "1.2"
+      },
+      {
+        "attempt": 1,
+        "clock": 24,
+        "kind": "submitted",
+        "loss": 2.65625,
+        "n": 2,
+        "run": "R0001",
+        "seq": 16,
+        "shard": "1.2"
+      },
+      {
+        "attempt": 1,
+        "clock": 24,
+        "deadline": 74,
+        "kind": "claimed",
+        "node": "接手乙",
+        "run": "R0001",
+        "seq": 17,
+        "shard": "1.3"
+      },
+      {
+        "attempt": 1,
+        "clock": 24,
+        "kind": "submitted",
+        "loss": 4.0,
+        "n": 1,
+        "run": "R0001",
+        "seq": 18,
+        "shard": "1.3"
+      },
+      {
+        "clock": 24,
+        "kind": "committed",
+        "loss": 2.375,
+        "n": 5,
+        "round": 1,
+        "run": "R0001",
+        "seq": 19
+      },
+      {
+        "attempt": 1,
+        "clock": 24,
+        "deadline": 124,
+        "kind": "claimed",
+        "node": "旁线丙",
+        "run": "R0003",
+        "seq": 20,
+        "shard": "1.1"
+      },
+      {
+        "attempt": 1,
+        "clock": 24,
+        "kind": "submitted",
+        "loss": 1.28125,
+        "n": 2,
+        "run": "R0003",
+        "seq": 21,
+        "shard": "1.1"
+      },
+      {
+        "attempt": 1,
+        "clock": 24,
+        "deadline": 124,
+        "kind": "claimed",
+        "node": "旁线丙",
+        "run": "R0003",
+        "seq": 22,
+        "shard": "1.2"
+      },
+      {
+        "attempt": 1,
+        "clock": 24,
+        "kind": "submitted",
+        "loss": 2.65625,
+        "n": 2,
+        "run": "R0003",
+        "seq": 23,
+        "shard": "1.2"
+      },
+      {
+        "attempt": 1,
+        "clock": 24,
+        "deadline": 124,
+        "kind": "claimed",
+        "node": "旁线丙",
+        "run": "R0003",
+        "seq": 24,
+        "shard": "1.3"
+      },
+      {
+        "attempt": 1,
+        "clock": 24,
+        "kind": "submitted",
+        "loss": 4.0,
+        "n": 1,
+        "run": "R0003",
+        "seq": 25,
+        "shard": "1.3"
+      },
+      {
+        "clock": 24,
+        "kind": "committed",
+        "loss": 2.375,
+        "n": 5,
+        "round": 1,
+        "run": "R0003",
+        "seq": 26
+      }
+    ]
+  },
+  "summary": {
+    "total": 33,
+    "passed": 33,
+    "failed": []
+  }
+}

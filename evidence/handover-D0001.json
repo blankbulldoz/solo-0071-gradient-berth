@@ -1,0 +1,58 @@
+{
+  "package": "drain-handover",
+  "episode": "D0001",
+  "database": "/workspace/evidence/drain-handover.sqlite3",
+  "title": "第一次维护（请求后取消）",
+  "spec": {
+    "requested_clock": 10,
+    "deadline": 18,
+    "resumed_clock": 12
+  },
+  "final_state": {
+    "deadline": 18,
+    "id": "D0001",
+    "node": "值守甲",
+    "note": "第一次维护（随后取消）",
+    "ready_at": 10,
+    "releases": [],
+    "requested_at": 10,
+    "resumed_at": 12,
+    "status": "resumed",
+    "status_label": "已恢复调度",
+    "blockers": [],
+    "blocker_count": 0,
+    "maintenance_ready": false
+  },
+  "events": [
+    {
+      "clock": 10,
+      "deadline": 18,
+      "drain": "D0001",
+      "kind": "drain_requested",
+      "node": "值守甲",
+      "note": "第一次维护（随后取消）",
+      "run": null,
+      "seq": 6
+    },
+    {
+      "at": 10,
+      "clock": 10,
+      "drain": "D0001",
+      "kind": "drain_ready",
+      "node": "值守甲",
+      "run": null,
+      "seq": 7
+    },
+    {
+      "clock": 12,
+      "deadline": 18,
+      "drain": "D0001",
+      "kind": "drain_resumed",
+      "node": "值守甲",
+      "requested_at": 10,
+      "run": null,
+      "seq": 8
+    }
+  ],
+  "clock_18_observation": "截止 18 经过时无释放（场次已于 12 resumed，截止作废）"
+}

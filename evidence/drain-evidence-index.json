@@ -1,0 +1,30 @@
+{
+  "title": "梯舱节点排空/恢复证据索引",
+  "packages": [
+    {
+      "id": "scenarios",
+      "report": "/workspace/evidence/drain-scenarios.json",
+      "database": "/workspace/evidence/drain-scenarios.sqlite3",
+      "passed": 39,
+      "total": 39
+    },
+    {
+      "id": "handover",
+      "report": "/workspace/evidence/drain-handover.json",
+      "database": "/workspace/evidence/drain-handover.sqlite3",
+      "passed": 33,
+      "total": 33,
+      "episode_evidence": [
+        "/workspace/evidence/handover-D0001.json",
+        "/workspace/evidence/handover-D0002.json"
+      ]
+    }
+  ],
+  "review_commands": [
+    "python3 -m examples.drain_walk",
+    "BERTH_DB=evidence/drain-handover.sqlite3 BERTH_PORT=8768 python3 -m berth",
+    "BERTH_DB=evidence/drain-scenarios.sqlite3 BERTH_PORT=8769 python3 -m berth"
+  ],
+  "all_passed": true,
+  "failures": []
+}
